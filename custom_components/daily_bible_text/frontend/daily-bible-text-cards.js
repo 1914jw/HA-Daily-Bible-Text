@@ -2,10 +2,10 @@
 // Daily Bible Text Cards
 // Author: KingDando8430
 // https://github.com/1914jw/HA-Daily-Bible-Text
-// Version: 1.1.1
+// Version: 1.1.2
 // ═══════════════════════════════════════════════════════════════════
 
-const DBT_VERSION = '1.1.1';
+const DBT_VERSION = '1.1.2';
 const DBT_DOMAIN = 'daily_bible_text';
 
 // Entity "role" is detected from the localized suffix of its entity_id
@@ -29,6 +29,7 @@ const DBT_STRINGS = {
     no_device: 'Choose a device', no_device_hint: 'Pick a Daily Bible Text device below.',
     no_data: 'No data yet', no_data_hint: 'Waiting for today\u2019s text.',
     close: 'Close',
+    unavailable: 'Unavailable',
   },
   de: {
     sec_device: 'Gerät', device_label: 'Gerät', device_sub: 'Nur Geräte dieser Integration',
@@ -39,6 +40,7 @@ const DBT_STRINGS = {
     no_device: 'Gerät auswählen', no_device_hint: 'Wähle unten ein Daily-Bible-Text-Gerät.',
     no_data: 'Noch keine Daten', no_data_hint: 'Warte auf den heutigen Text.',
     close: 'Schließen',
+    unavailable: 'Nicht verfügbar',
   },
   es: {
     sec_device: 'Dispositivo', device_label: 'Dispositivo', device_sub: 'Solo dispositivos de esta integración',
@@ -49,6 +51,7 @@ const DBT_STRINGS = {
     no_device: 'Elige un dispositivo', no_device_hint: 'Elige abajo un dispositivo Daily Bible Text.',
     no_data: 'Sin datos todavía', no_data_hint: 'Esperando el texto de hoy.',
     close: 'Cerrar',
+    unavailable: 'No disponible',
   },
 };
 
@@ -130,6 +133,10 @@ function dbtValidState(stateObj) {
   return stateObj && stateObj.state !== 'unknown' && stateObj.state !== 'unavailable' ? stateObj.state : '';
 }
 
+function dbtEmptyText(stateObj, t, fallback) {
+  return stateObj?.state === 'unavailable' ? t.unavailable : fallback;
+}
+
 // ── Shared popup (identical content/layout for both cards) ─────────────
 function dbtClosePopup(card) {
   if (card._dbtPopup) {
@@ -182,7 +189,7 @@ function dbtOpenPopup(card, hass, entities, accent, t) {
   if (quote) body += `<div class="dbt-pop-quote">${dbtEsc(quote)}</div>`;
   if (commentaryText) body += `<div class="dbt-pop-commentary">${dbtEsc(commentaryText)}</div>`;
   if (citation) body += `<div class="dbt-pop-source">${dbtEsc(citation)}</div>`;
-  if (!body) body = `<div class="dbt-pop-commentary">${dbtEsc(t.no_data_hint)}</div>`;
+  if (!body) body = `<div class="dbt-pop-commentary">${dbtEsc(dbtEmptyText(scriptureState, t, t.no_data_hint))}</div>`;
 
   const overlay = document.createElement('div');
   overlay.className = 'dbt-popup-overlay';
@@ -389,7 +396,7 @@ class DailyBibleTextCard extends DBTCardBase {
             <ha-icon icon="${dbtEsc(eff.icon)}"></ha-icon>
             <span>${header ? dbtEsc(header) : '&nbsp;'}</span>
           </div>
-          <div class="dbt-c1-text">${line ? dbtEsc(line) : dbtEsc(t.no_data)}</div>
+          <div class="dbt-c1-text">${line ? dbtEsc(line) : dbtEsc(dbtEmptyText(scriptureState, t, t.no_data))}</div>
         </div>
       </ha-card>`;
     this._wireInteractive(this.shadowRoot.querySelector('.dbt-card1'));
@@ -547,7 +554,7 @@ class DailyBibleTextInlineCard extends DBTCardBase {
           <div class="dbt-c2-icon" style="color:${accent}">
             <ha-icon icon="${dbtEsc(eff.icon)}"></ha-icon>
           </div>
-          <div class="dbt-c2-text">${line ? dbtEsc(line) : dbtEsc(t.no_data)}</div>
+          <div class="dbt-c2-text">${line ? dbtEsc(line) : dbtEsc(dbtEmptyText(scriptureState, t, t.no_data))}</div>
         </div>
       </ha-card>`;
     this._wireInteractive(this.shadowRoot.querySelector('.dbt-card2'));
