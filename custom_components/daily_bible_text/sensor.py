@@ -62,6 +62,11 @@ class _BibleBase(CoordinatorEntity, SensorEntity):
         self._entry = entry
 
     @property
+    def available(self) -> bool:
+        """Unavailable while the EPUB is from a past year."""
+        return super().available and not self._data.get("outdated")
+
+    @property
     def device_info(self) -> DeviceInfo:
         return DeviceInfo(
             identifiers={(DOMAIN, self._entry.entry_id)},
