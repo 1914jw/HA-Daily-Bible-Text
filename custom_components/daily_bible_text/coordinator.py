@@ -4,13 +4,13 @@ from __future__ import annotations
 import json
 import logging
 import os
-from datetime import datetime
 from typing import Any, Optional
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_EPUB_PATH,
@@ -98,15 +98,17 @@ class BibleTextCoordinator(DataUpdateCoordinator):
 
         self._verses = verses
 
-        # Year validation
-        current_year = datetime.now().year
+        # Year validation (Home Assistant time zone, same as the midnight trigger)
+        now = dt_util.now()
+        current_year = now.year
+        outdated = bool(self._epub_year and self._epub_year < current_year)
         issue_id = f"outdated_epub_{self._entry.entry_id}"
         if self._epub_year and self._epub_year != current_year:
             ir.async_create_issue(
                 self.hass, DOMAIN, issue_id,
                 is_fixable=False,
-                severity=ir.IssueSeverity.WARNING,
-                translation_key="outdated_epub",
+                severity=ir.IssueSeverity.ERROR if outdated else ir.IssueSeverity.WARNING,
+                translation_key="outdated_epub" if outdated else "future_epub",
                 translation_placeholders={
                     "epub_year": str(self._epub_year),
                     "current_year": str(current_year),
@@ -115,7 +117,6 @@ class BibleTextCoordinator(DataUpdateCoordinator):
         else:
             ir.async_delete_issue(self.hass, DOMAIN, issue_id)
 
-        now = datetime.now()
         today_key = now.strftime("%m-%d")
         entry_data = verses.get(today_key)
         if entry_data is None:
@@ -144,6 +145,7 @@ class BibleTextCoordinator(DataUpdateCoordinator):
             "epub_year": self._epub_year,
             "yeartext": self._yeartext or "",
             "entries_count": len(verses),
+            "outdated": outdated,
             "source_epub": epub_path,
         }
 

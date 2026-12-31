@@ -48,6 +48,10 @@
   "issues": {
     "outdated_epub": {
       "title": "Daily Bible Text – Outdated EPUB ({epub_year})",
+      "description": "The configured EPUB is from **{epub_year}**, but the current year is **{current_year}**. All entities of this entry are unavailable until you upload a current EPUB.\n\nPlease upload the EPUB for {current_year} via **Settings → Integrations → Daily Bible Text → Configure**."
+    },
+    "future_epub": {
+      "title": "Daily Bible Text – EPUB year mismatch ({epub_year})",
       "description": "The configured EPUB is from **{epub_year}**, but the current year is **{current_year}**. The texts shown may be incorrect.\n\nPlease upload the EPUB for {current_year} via **Settings → Integrations → Daily Bible Text → Configure**."
     }
   }

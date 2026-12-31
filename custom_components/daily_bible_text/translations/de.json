@@ -48,6 +48,10 @@
   "issues": {
     "outdated_epub": {
       "title": "Daily Bible Text – Veraltete EPUB-Datei ({epub_year})",
+      "description": "Die konfigurierte EPUB-Datei stammt aus dem Jahr **{epub_year}**, das aktuelle Jahr ist aber **{current_year}**. Alle Entitäten dieses Eintrags sind nicht verfügbar, bis eine aktuelle EPUB-Datei hochgeladen wird.\n\nBitte lade die EPUB-Datei für {current_year} über **Einstellungen → Integrationen → Daily Bible Text → Konfigurieren** hoch."
+    },
+    "future_epub": {
+      "title": "Daily Bible Text – Abweichendes EPUB-Jahr ({epub_year})",
       "description": "Die konfigurierte EPUB-Datei stammt aus dem Jahr **{epub_year}**, das aktuelle Jahr ist aber **{current_year}**. Die angezeigten Texte können falsch sein.\n\nBitte lade die EPUB-Datei für {current_year} über **Einstellungen → Integrationen → Daily Bible Text → Konfigurieren** hoch."
     }
   }
